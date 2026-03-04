@@ -1,0 +1,52 @@
+http:
+  middlewares:
+    # 1. SafeLine WAF Middleware
+    # This sends traffic to the SafeLine detector for analysis
+    safeline-waf:
+      plugin:
+        traefik-safeline:
+          addr: "safeline-detector:8000"
+
+    # 2. Hardened Security Headers
+    # Ensures your Real IP is passed and basic browser security is enforced
+    security-headers:
+      headers:
+        customRequestHeaders:
+          X-Real-IP: "true"
+        frameDeny: true
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+        permissionsPolicy: "accelerometer=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+        customResponseHeaders:
+          X-Chaitin-WAF: "safeline-active"
+
+    # 3. Traefik Dashboard Authentication
+    traefik-auth:
+      basicauth:
+        users:
+          - "admin:$1$VvOEtXa.$Xlrem2CTlylqmVKwjfzHL/"
+
+    # 4. The "Secure Chain"
+    # Bundles WAF and Headers together so you only have to call one middleware in your labels
+    safeline-secure:
+      chain:
+        middlewares:
+          - safeline-waf
+          - security-headers
+
+  routers:
+    # We keep the Dashboard router here because it's part of the Traefik infrastructure itself
+    traefik-dashboard:
+      rule: Host(`traefik.bimats.net`)
+      entryPoints:
+        - websecure
+      service: api@internal
+      middlewares:
+        - traefik-auth
+        - security-headers
+      tls:
+        certResolver: letsencrypt

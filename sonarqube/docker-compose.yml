@@ -1,0 +1,28 @@
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    restart: unless-stopped
+    environment:
+      - SONAR_JDBC_URL=jdbc:postgresql://postgresql:5432/sonarqube
+      - SONAR_JDBC_USERNAME=sonarqube_user
+      - SONAR_JDBC_PASSWORD=1qaz!QAZ2wsx@WSX
+    volumes:
+      - ./data:/opt/sonarqube/data
+      - ./extensions:/opt/sonarqube/extensions
+      - ./logs:/opt/sonarqube/logs
+    networks:
+      - enterprise_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.sonar.rule=Host(`sonar.bimats.net`)"
+      - "traefik.http.routers.sonar.entrypoints=websecure"
+      - "traefik.http.routers.sonar.tls=true"
+      - "traefik.http.routers.sonar.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.sonar.middlewares=safeline-secure@file"
+      - "traefik.http.services.sonar-svc.loadbalancer.server.port=9000"
+
+networks:
+  enterprise_net:
+    external: true
+

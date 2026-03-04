@@ -1,0 +1,6 @@
+- rule: Sensitive file opened for reading by non-trusted program
+  desc: Detect sensitive file access by untrusted programs
+  condition: open_read and sensitive_files and not trusted_programs
+  output: Sensitive file opened (user=%user.name command=%proc.cmdline file=%fd.name)
+  priority: WARNING
+  tags: [filesystem, security]

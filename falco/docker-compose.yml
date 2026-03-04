@@ -1,0 +1,13 @@
+name: falco
+services:
+  falco:
+    privileged: true
+    container_name: falco
+    image: falcosecurity/falco:latest
+    restart: always
+    volumes:
+      - /sys/kernel/tracing:/sys/kernel/tracing:ro
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - /proc:/host/proc:ro
+      - /etc:/host/etc:ro
+
